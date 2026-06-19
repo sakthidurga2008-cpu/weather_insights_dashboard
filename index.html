@@ -1,0 +1,1464 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Weather App</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            scroll-behavior: smooth;
+        }
+
+        .main-wrapper {
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+
+        .landing-page {
+            display: grid;
+            grid-template-columns: 240px 1fr;
+            gap: 30px;
+            align-items: stretch;
+        }
+
+        .landing-body {
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+        }
+
+        .landing-nav {
+            background: #ffffff;
+            border-radius: 24px;
+            padding: 30px;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.18);
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .landing-nav h2 {
+            margin-bottom: 10px;
+            font-size: 22px;
+            color: #333;
+        }
+
+        .nav-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .nav-link {
+            display: block;
+            padding: 14px 18px;
+            border-radius: 14px;
+            background: #f5f7fa;
+            color: #333;
+            text-decoration: none;
+            font-weight: 700;
+            transition: background 0.2s ease, transform 0.2s ease;
+        }
+
+        .nav-link:hover,
+        .nav-link:focus {
+            background: #667eea;
+            color: white;
+            transform: translateX(3px);
+        }
+
+        .landing-content {
+            background: #ffffff;
+            border-radius: 24px;
+            padding: 40px;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.18);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            min-height: 320px;
+        }
+
+        .landing-content h1 {
+            font-size: 36px;
+            margin-bottom: 18px;
+            text-align: left;
+        }
+
+        .landing-content p {
+            color: #555;
+            line-height: 1.8;
+            font-size: 18px;
+            max-width: 680px;
+        }
+
+        .landing-content .welcome-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            background: #e8f0fe;
+            color: #1d4ed8;
+            padding: 10px 16px;
+            border-radius: 999px;
+            font-weight: 700;
+            margin-bottom: 24px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 40px;
+            width: 100%;
+        }
+
+        .page-section {
+            display: none;
+        }
+
+        .page-section.active {
+            display: block;
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+            text-align: center;
+            font-size: 28px;
+        }
+
+        .subtitle {
+            color: #666;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        label {
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+            min-width: 200px;
+        }
+
+        label span {
+            color: #555;
+            font-weight: 600;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        input[type="date"] {
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s ease;
+        }
+
+        input[type="date"]:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        button {
+            padding: 12px 30px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            align-self: flex-end;
+            min-width: 150px;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+            color: #667eea;
+            font-weight: 600;
+        }
+
+        .loading.active {
+            display: block;
+        }
+
+        .spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .error {
+            display: none;
+            background: #fee;
+            color: #c33;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border-left: 4px solid #c33;
+        }
+
+        .error.active {
+            display: block;
+        }
+
+        .weather-data {
+            display: none;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            padding: 30px;
+            border-radius: 15px;
+            margin-top: 20px;
+        }
+
+        .weather-data.active {
+            display: block;
+        }
+
+        .weather-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .weather-date {
+            color: #667eea;
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .weather-info {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .weather-card {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            text-align: center;
+        }
+
+        .weather-label {
+            color: #999;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+
+        .weather-value {
+            color: #333;
+            font-size: 32px;
+            font-weight: 700;
+        }
+
+        .weather-unit {
+            color: #666;
+            font-size: 14px;
+            margin-left: 5px;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 20px;
+            }
+
+            h1 {
+                font-size: 24px;
+            }
+
+            .input-group {
+                flex-direction: column;
+            }
+
+            label {
+                min-width: 100%;
+            }
+
+            button {
+                min-width: 100%;
+                align-self: auto;
+            }
+
+            .weather-info {
+                grid-template-columns: 1fr;
+            }
+
+            .trend-input-group {
+                flex-direction: column;
+            }
+
+            .trend-input-row {
+                flex-direction: column;
+            }
+
+            .date-range-inputs {
+                flex-direction: column;
+            }
+
+            #trendChart {
+                max-height: 300px;
+            }
+            .landing-page {
+                grid-template-columns: 1fr;
+            }
+            .landing-nav,
+            .landing-content {
+                padding: 24px;
+            }
+            .landing-content h1 {
+                font-size: 28px;
+            }
+        }
+
+        /* Trend Graph Styles */
+        .trend-section h2 {
+            color: #333;
+            margin-bottom: 20px;
+            text-align: center;
+            font-size: 24px;
+        }
+
+        .trend-input-group {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .trend-input-row {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .trend-select-label {
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+            min-width: 150px;
+        }
+
+        .trend-select-label span {
+            color: #555;
+            font-weight: 600;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        select {
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s ease;
+            background-color: white;
+            cursor: pointer;
+        }
+
+        select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .date-range-inputs {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .date-range-inputs label {
+            flex: 1;
+            min-width: 150px;
+        }
+
+        .trend-button-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .trend-button-group button {
+            flex: 1;
+            padding: 12px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            min-width: auto;
+        }
+
+        .trend-button-group button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .trend-button-group button:active {
+            transform: translateY(0);
+        }
+
+        .trend-button-group button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 400px;
+            margin-top: 30px;
+            display: none;
+        }
+
+        .chart-container.active {
+            display: block;
+        }
+
+        .trend-error {
+            display: none;
+            background: #fee;
+            color: #c33;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border-left: 4px solid #c33;
+        }
+
+        .trend-error.active {
+            display: block;
+        }
+
+        .trend-loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+            color: #667eea;
+            font-weight: 600;
+        }
+
+        .trend-loading.active {
+            display: block;
+        }
+
+        .trend-spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 10px;
+        }
+
+        /* Comparison Section Styles */
+        .comparison-section h2 {
+            color: #333;
+            margin-bottom: 20px;
+            text-align: center;
+            font-size: 24px;
+        }
+
+        .comparison-input-group {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .comparison-select-label {
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+            min-width: 150px;
+        }
+
+        .comparison-date-row {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .comparison-date-group {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .comparison-date-group label {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .comparison-date-group label span {
+            color: #555;
+            font-weight: 600;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        .comparison-button-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .comparison-button-group button {
+            flex: 1;
+            padding: 12px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            min-width: auto;
+        }
+
+        .comparison-button-group button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .comparison-button-group button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .comparison-error {
+            display: none;
+            background: #fee;
+            color: #c33;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border-left: 4px solid #c33;
+        }
+
+        .comparison-error.active {
+            display: block;
+        }
+
+        .comparison-loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+            color: #667eea;
+            font-weight: 600;
+        }
+
+        .comparison-loading.active {
+            display: block;
+        }
+
+        .comparison-spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 10px;
+        }
+
+        .comparison-chart-container {
+            position: relative;
+            height: 400px;
+            margin-top: 30px;
+            display: none;
+        }
+
+        .comparison-chart-container.active {
+            display: block;
+        }
+
+        .comparison-inference {
+            display: none;
+            margin-top: 30px;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            padding: 20px;
+            border-radius: 12px;
+            border-left: 4px solid #667eea;
+        }
+
+        .comparison-inference.active {
+            display: block;
+        }
+
+        .inference-title {
+            color: #667eea;
+            font-weight: 700;
+            margin-bottom: 15px;
+            font-size: 18px;
+        }
+
+        .inference-content {
+            color: #333;
+            line-height: 1.8;
+            font-size: 14px;
+        }
+
+        .inference-stat {
+            display: flex;
+            align-items: center;
+            margin: 10px 0;
+            padding: 10px;
+            background: white;
+            border-radius: 8px;
+        }
+
+        .stat-label {
+            font-weight: 600;
+            color: #555;
+            min-width: 200px;
+        }
+
+        .stat-value {
+            color: #667eea;
+            font-weight: 700;
+            font-size: 16px;
+        }
+    </style>
+</head>
+<body>
+    <div class="main-wrapper">
+        <section class="landing-page">
+            <div class="landing-nav">
+                <h2>Navigate</h2>
+                <ul class="nav-list">
+                    <li><a class="nav-link" href="#section-current">Current Weather</a></li>
+                    <li><a class="nav-link" href="#section-trend">Trend Graph</a></li>
+                    <li><a class="nav-link" href="#section-comparison">Comparison Analysis</a></li>
+                </ul>
+            </div>
+            <div class="landing-body">
+                <div class="landing-content" id="landingContent">
+                <span class="welcome-badge">Welcome!</span>
+                <h1>Weather insights at a glance</h1>
+                <p>Explore today's conditions, track trends over a selected range, and compare two different time periods—all from one easy dashboard. Click a section in the menu to jump directly to it.</p>
+                </div>
+                <div class="content-sections">
+                    <!-- First Section: Current Weather -->
+                    <div class="container page-section" id="section-current">
+                        <h1>🌤️ Weather App</h1>
+                        <p class="subtitle">Berlin, Germany</p>
+
+                        <div class="input-group">
+                            <label>
+                                <span>Select Date</span>
+                                <input type="date" id="dateInput">
+                            </label>
+                            <button id="fetchBtn">Fetch Weather</button>
+                        </div>
+
+                        <div class="error" id="errorMsg"></div>
+                        <div class="loading" id="loading">
+                            <div class="spinner"></div>
+                            <p>Fetching weather data...</p>
+                        </div>
+
+                        <div class="weather-data" id="weatherData">
+                            <div class="weather-header">
+                                <div class="weather-date" id="selectedDate"></div>
+                            </div>
+                            <div class="weather-info">
+                                <div class="weather-card">
+                                    <div class="weather-label">Temperature</div>
+                                    <div>
+                                        <span class="weather-value" id="temperature">--</span>
+                                        <span class="weather-unit">°C</span>
+                                    </div>
+                                </div>
+                                <div class="weather-card">
+                                    <div class="weather-label">Wind Speed</div>
+                                    <div>
+                                        <span class="weather-value" id="windSpeed">--</span>
+                                        <span class="weather-unit">km/h</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Second Section: Trend Graph -->
+                    <div class="container trend-section page-section" id="section-trend">
+                        <h2>📈 Trend Graph</h2>
+
+                        <div class="trend-input-group">
+                            <label class="trend-select-label">
+                                <span>Metric</span>
+                                <select id="metricSelect">
+                                    <option value="temperature">Temperature (°C)</option>
+                                    <option value="wind_speed">Wind Speed (km/h)</option>
+                                </select>
+                            </label>
+                        </div>
+
+                        <div class="date-range-inputs">
+                            <label>
+                                <span>Start Date</span>
+                                <input type="date" id="startDateInput">
+                            </label>
+                            <label>
+                                <span>End Date</span>
+                                <input type="date" id="endDateInput">
+                            </label>
+                        </div>
+
+                        <div class="trend-button-group">
+                            <button id="plotBtn">Plot Graph</button>
+                        </div>
+
+                        <div class="trend-error" id="trendErrorMsg"></div>
+                        <div class="trend-loading" id="trendLoading">
+                            <div class="trend-spinner"></div>
+                            <p>Generating graph...</p>
+                        </div>
+
+                        <div class="chart-container" id="chartContainer">
+                            <canvas id="trendChart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Third Section: Comparison -->
+                    <div class="container comparison-section page-section" id="section-comparison">
+                        <h2>⚖️ Comparison Analysis</h2>
+
+                        <div class="comparison-input-group">
+                            <label class="comparison-select-label">
+                                <span>Metric</span>
+                                <select id="comparisonMetricSelect">
+                                    <option value="temperature">Temperature (°C)</option>
+                                    <option value="wind_speed">Wind Speed (km/h)</option>
+                                </select>
+                            </label>
+                        </div>
+
+                        <div class="comparison-date-row">
+                            <div class="comparison-date-group">
+                                <label>
+                                    <span>Period 1 - Start Date</span>
+                                    <input type="date" id="period1StartInput">
+                                </label>
+                            </div>
+                            <div class="comparison-date-group">
+                                <label>
+                                    <span>Period 1 - End Date</span>
+                                    <input type="date" id="period1EndInput">
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="comparison-date-row">
+                            <div class="comparison-date-group">
+                                <label>
+                                    <span>Period 2 - Start Date</span>
+                                    <input type="date" id="period2StartInput">
+                                </label>
+                            </div>
+                            <div class="comparison-date-group">
+                                <label>
+                                    <span>Period 2 - End Date</span>
+                                    <input type="date" id="period2EndInput">
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="comparison-button-group">
+                            <button id="compareBtn">Compare</button>
+                        </div>
+
+                        <div class="comparison-error" id="comparisonErrorMsg"></div>
+                        <div class="comparison-loading" id="comparisonLoading">
+                            <div class="comparison-spinner"></div>
+                            <p>Analyzing data...</p>
+                        </div>
+
+                        <div class="comparison-chart-container" id="comparisonChartContainer">
+                            <canvas id="comparisonChart"></canvas>
+                        </div>
+
+                        <div class="comparison-inference" id="comparisonInference">
+                            <div class="inference-title">📊 Analysis & Inference</div>
+                            <div class="inference-content" id="inferenceContent"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        const API_URL = 'https://api.open-meteo.com/v1/forecast';
+        const LATITUDE = 52.52;
+        const LONGITUDE = 13.41;
+
+        // ===== SECTION 1: Current Weather =====
+        const dateInput = document.getElementById('dateInput');
+        const fetchBtn = document.getElementById('fetchBtn');
+        const errorMsg = document.getElementById('errorMsg');
+        const loading = document.getElementById('loading');
+        const weatherData = document.getElementById('weatherData');
+        const temperatureEl = document.getElementById('temperature');
+        const windSpeedEl = document.getElementById('windSpeed');
+        const selectedDateEl = document.getElementById('selectedDate');
+
+        // Set today's date as default
+        const today = new Date();
+        const todayString = today.toISOString().split('T')[0];
+        dateInput.value = todayString;
+        dateInput.max = todayString;
+
+        fetchBtn.addEventListener('click', fetchWeather);
+
+        async function fetchWeather() {
+            const selectedDate = dateInput.value;
+
+            if (!selectedDate) {
+                showError('Please select a date');
+                return;
+            }
+
+            clearError();
+            hideWeatherData();
+            showLoading();
+            fetchBtn.disabled = true;
+
+            try {
+                const response = await fetch(
+                    `${API_URL}?latitude=${LATITUDE}&longitude=${LONGITUDE}&start_date=${selectedDate}&end_date=${selectedDate}&hourly=temperature_2m,wind_speed_10m&timezone=auto`
+                );
+
+                if (!response.ok) {
+                    throw new Error('Failed to fetch weather data');
+                }
+
+                const data = await response.json();
+                displayWeather(data, selectedDate);
+            } catch (error) {
+                showError('Error fetching weather data. Please try again.');
+                console.error('Error:', error);
+            } finally {
+                hideLoading();
+                fetchBtn.disabled = false;
+            }
+        }
+
+        function displayWeather(data, selectedDate) {
+            if (!data.hourly || !data.hourly.temperature_2m || data.hourly.temperature_2m.length === 0) {
+                showError('No data available for the selected date');
+                return;
+            }
+
+            // Calculate average temperature and maximum wind speed for the day
+            const temperatures = data.hourly.temperature_2m;
+            const windSpeeds = data.hourly.wind_speed_10m;
+
+            const avgTemperature = (temperatures.reduce((a, b) => a + b, 0) / temperatures.length).toFixed(1);
+            const maxWindSpeed = Math.max(...windSpeeds).toFixed(1);
+
+            temperatureEl.textContent = avgTemperature;
+            windSpeedEl.textContent = maxWindSpeed;
+
+            const dateObj = new Date(selectedDate + 'T00:00:00');
+            const formattedDate = dateObj.toLocaleDateString('en-US', { 
+                weekday: 'long', 
+                year: 'numeric', 
+                month: 'long', 
+                day: 'numeric' 
+            });
+            selectedDateEl.textContent = formattedDate;
+
+            showWeatherData();
+        }
+
+        function showLoading() {
+            loading.classList.add('active');
+        }
+
+        function hideLoading() {
+            loading.classList.remove('active');
+        }
+
+        function showError(message) {
+            errorMsg.textContent = message;
+            errorMsg.classList.add('active');
+        }
+
+        function clearError() {
+            errorMsg.textContent = '';
+            errorMsg.classList.remove('active');
+        }
+
+        function showWeatherData() {
+            weatherData.classList.add('active');
+        }
+
+        function hideWeatherData() {
+            weatherData.classList.remove('active');
+        }
+
+        // ===== SECTION 2: Trend Graph =====
+        const metricSelect = document.getElementById('metricSelect');
+        const startDateInput = document.getElementById('startDateInput');
+        const endDateInput = document.getElementById('endDateInput');
+        const plotBtn = document.getElementById('plotBtn');
+        const trendErrorMsg = document.getElementById('trendErrorMsg');
+        const trendLoading = document.getElementById('trendLoading');
+        const chartContainer = document.getElementById('chartContainer');
+        const trendChartCanvas = document.getElementById('trendChart');
+
+        let chartInstance = null;
+
+        // Set default date range (last 7 days)
+        const endDate = new Date(today);
+        const startDate = new Date(today);
+        startDate.setDate(startDate.getDate() - 7);
+
+        startDateInput.value = startDate.toISOString().split('T')[0];
+        endDateInput.value = endDate.toISOString().split('T')[0];
+        startDateInput.max = todayString;
+        endDateInput.max = todayString;
+
+        plotBtn.addEventListener('click', plotGraph);
+
+        async function plotGraph() {
+            const startDate = startDateInput.value;
+            const endDate = endDateInput.value;
+            const metric = metricSelect.value;
+
+            if (!startDate || !endDate) {
+                showTrendError('Please select both start and end dates');
+                return;
+            }
+
+            if (new Date(startDate) > new Date(endDate)) {
+                showTrendError('Start date must be before end date');
+                return;
+            }
+
+            clearTrendError();
+            showTrendLoading();
+            plotBtn.disabled = true;
+
+            try {
+                const response = await fetch(
+                    `${API_URL}?latitude=${LATITUDE}&longitude=${LONGITUDE}&start_date=${startDate}&end_date=${endDate}&daily=temperature_2m_max,temperature_2m_min,wind_speed_10m_max&timezone=auto`
+                );
+
+                if (!response.ok) {
+                    throw new Error('Failed to fetch trend data');
+                }
+
+                const data = await response.json();
+                displayGraph(data, metric);
+            } catch (error) {
+                showTrendError('Error fetching trend data. Please try again.');
+                console.error('Error:', error);
+            } finally {
+                hideTrendLoading();
+                plotBtn.disabled = false;
+            }
+        }
+
+        function displayGraph(data, metric) {
+            if (!data.daily || data.daily.time.length === 0) {
+                showTrendError('No data available for the selected date range');
+                return;
+            }
+
+            const dates = data.daily.time;
+            let values = [];
+            let label = '';
+            let color = '';
+
+            if (metric === 'temperature') {
+                // Calculate average of max and min temperatures
+                values = data.daily.temperature_2m_max.map((max, index) => {
+                    const min = data.daily.temperature_2m_min[index];
+                    return ((max + min) / 2).toFixed(1);
+                });
+                label = 'Average Temperature (°C)';
+                color = 'rgba(255, 107, 107, 0.8)';
+            } else {
+                values = data.daily.wind_speed_10m_max;
+                label = 'Max Wind Speed (km/h)';
+                color = 'rgba(102, 126, 234, 0.8)';
+            }
+
+            const ctx = trendChartCanvas.getContext('2d');
+
+            // Destroy existing chart if it exists
+            if (chartInstance) {
+                chartInstance.destroy();
+            }
+
+            chartInstance = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: dates.map(date => {
+                        const d = new Date(date);
+                        return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+                    }),
+                    datasets: [{
+                        label: label,
+                        data: values,
+                        borderColor: color,
+                        backgroundColor: color.replace('0.8', '0.1'),
+                        borderWidth: 2,
+                        fill: true,
+                        tension: 0.4,
+                        pointRadius: 5,
+                        pointBackgroundColor: color,
+                        pointBorderColor: '#fff',
+                        pointBorderWidth: 2,
+                        pointHoverRadius: 7
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: true,
+                            position: 'top',
+                            labels: {
+                                font: { size: 14, weight: 'bold' },
+                                color: '#333',
+                                padding: 15
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: false,
+                            grid: {
+                                color: 'rgba(0, 0, 0, 0.1)'
+                            },
+                            ticks: {
+                                font: { size: 12 },
+                                color: '#666'
+                            }
+                        },
+                        x: {
+                            grid: {
+                                display: false
+                            },
+                            ticks: {
+                                font: { size: 12 },
+                                color: '#666'
+                            }
+                        }
+                    }
+                }
+            });
+
+            showChart();
+        }
+
+        function showTrendLoading() {
+            trendLoading.classList.add('active');
+        }
+
+        function hideTrendLoading() {
+            trendLoading.classList.remove('active');
+        }
+
+        function showTrendError(message) {
+            trendErrorMsg.textContent = message;
+            trendErrorMsg.classList.add('active');
+        }
+
+        function clearTrendError() {
+            trendErrorMsg.textContent = '';
+            trendErrorMsg.classList.remove('active');
+        }
+
+        function showChart() {
+            chartContainer.classList.add('active');
+        }
+
+        function hideChart() {
+            chartContainer.classList.remove('active');
+        }
+
+        // Landing page navigation behavior
+        const landingContent = document.getElementById('landingContent');
+        const pageSections = document.querySelectorAll('.page-section');
+        const navLinks = document.querySelectorAll('.nav-link');
+
+        navLinks.forEach(link => {
+            link.addEventListener('click', event => {
+                event.preventDefault();
+                const targetId = link.getAttribute('href').slice(1);
+                    if (landingContent) {
+                        landingContent.style.display = 'none';
+                    }
+                pageSections.forEach(section => section.classList.remove('active'));
+                const targetSection = document.getElementById(targetId);
+                if (targetSection) {
+                    targetSection.classList.add('active');
+                    targetSection.scrollIntoView({ behavior: 'smooth' });
+                }
+            });
+        });
+
+        // ===== SECTION 3: Comparison Analysis =====
+        const comparisonMetricSelect = document.getElementById('comparisonMetricSelect');
+        const period1StartInput = document.getElementById('period1StartInput');
+        const period1EndInput = document.getElementById('period1EndInput');
+        const period2StartInput = document.getElementById('period2StartInput');
+        const period2EndInput = document.getElementById('period2EndInput');
+        const compareBtn = document.getElementById('compareBtn');
+        const comparisonErrorMsg = document.getElementById('comparisonErrorMsg');
+        const comparisonLoading = document.getElementById('comparisonLoading');
+        const comparisonChartContainer = document.getElementById('comparisonChartContainer');
+        const comparisonChartCanvas = document.getElementById('comparisonChart');
+        const comparisonInference = document.getElementById('comparisonInference');
+        const inferenceContent = document.getElementById('inferenceContent');
+
+        let comparisonChartInstance = null;
+
+        // Set default date ranges (Period 1: 14-7 days ago, Period 2: 7-0 days ago)
+        const now = new Date();
+        const period1End = new Date(now);
+        period1End.setDate(period1End.getDate() - 7);
+        const period1Start = new Date(period1End);
+        period1Start.setDate(period1Start.getDate() - 7);
+
+        const period2Start = new Date(now);
+        period2Start.setDate(period2Start.getDate() - 7);
+        const period2End = new Date(now);
+
+        period1StartInput.value = period1Start.toISOString().split('T')[0];
+        period1EndInput.value = period1End.toISOString().split('T')[0];
+        period2StartInput.value = period2Start.toISOString().split('T')[0];
+        period2EndInput.value = period2End.toISOString().split('T')[0];
+
+        const maxDateStr = now.toISOString().split('T')[0];
+        period1StartInput.max = maxDateStr;
+        period1EndInput.max = maxDateStr;
+        period2StartInput.max = maxDateStr;
+        period2EndInput.max = maxDateStr;
+
+        compareBtn.addEventListener('click', performComparison);
+
+        async function performComparison() {
+            const p1Start = period1StartInput.value;
+            const p1End = period1EndInput.value;
+            const p2Start = period2StartInput.value;
+            const p2End = period2EndInput.value;
+            const metric = comparisonMetricSelect.value;
+
+            // Validation
+            if (!p1Start || !p1End || !p2Start || !p2End) {
+                showComparisonError('Please fill in all date fields');
+                return;
+            }
+
+            if (new Date(p1Start) > new Date(p1End)) {
+                showComparisonError('Period 1: Start date must be before end date');
+                return;
+            }
+
+            if (new Date(p2Start) > new Date(p2End)) {
+                showComparisonError('Period 2: Start date must be before end date');
+                return;
+            }
+
+            clearComparisonError();
+            hideComparisonChart();
+            hideInference();
+            showComparisonLoading();
+            compareBtn.disabled = true;
+
+            try {
+                // Fetch data for both periods
+                const [data1, data2] = await Promise.all([
+                    fetch(`${API_URL}?latitude=${LATITUDE}&longitude=${LONGITUDE}&start_date=${p1Start}&end_date=${p1End}&daily=temperature_2m_max,temperature_2m_min,wind_speed_10m_max&timezone=auto`),
+                    fetch(`${API_URL}?latitude=${LATITUDE}&longitude=${LONGITUDE}&start_date=${p2Start}&end_date=${p2End}&daily=temperature_2m_max,temperature_2m_min,wind_speed_10m_max&timezone=auto`)
+                ]);
+
+                if (!data1.ok || !data2.ok) {
+                    throw new Error('Failed to fetch comparison data');
+                }
+
+                const responseData1 = await data1.json();
+                const responseData2 = await data2.json();
+
+                displayComparison(responseData1, responseData2, metric, p1Start, p2Start);
+            } catch (error) {
+                showComparisonError('Error fetching comparison data. Please try again.');
+                console.error('Error:', error);
+            } finally {
+                hideComparisonLoading();
+                compareBtn.disabled = false;
+            }
+        }
+
+        function displayComparison(data1, data2, metric, p1Start, p2Start) {
+            if (!data1.daily || !data2.daily || data1.daily.time.length === 0 || data2.daily.time.length === 0) {
+                showComparisonError('No data available for the selected periods');
+                return;
+            }
+
+            const dates1 = data1.daily.time;
+            const dates2 = data2.daily.time;
+            let values1 = [];
+            let values2 = [];
+            let label = '';
+            let color1 = '';
+            let color2 = '';
+
+            if (metric === 'temperature') {
+                // Calculate average temperature
+                values1 = data1.daily.temperature_2m_max.map((max, index) => {
+                    const min = data1.daily.temperature_2m_min[index];
+                    return ((max + min) / 2).toFixed(1);
+                });
+                values2 = data2.daily.temperature_2m_max.map((max, index) => {
+                    const min = data2.daily.temperature_2m_min[index];
+                    return ((max + min) / 2).toFixed(1);
+                });
+                label = 'Average Temperature (°C)';
+                color1 = 'rgba(255, 99, 132, 0.8)';
+                color2 = 'rgba(54, 162, 235, 0.8)';
+            } else {
+                values1 = data1.daily.wind_speed_10m_max;
+                values2 = data2.daily.wind_speed_10m_max;
+                label = 'Max Wind Speed (km/h)';
+                color1 = 'rgba(255, 159, 64, 0.8)';
+                color2 = 'rgba(75, 192, 75, 0.8)';
+            }
+
+            // Create combined labels with day numbers
+            const allLabels = [];
+            for (let i = 0; i < values1.length; i++) {
+                allLabels.push(`Day ${i + 1}`);
+            }
+
+            const ctx = comparisonChartCanvas.getContext('2d');
+
+            if (comparisonChartInstance) {
+                comparisonChartInstance.destroy();
+            }
+
+            comparisonChartInstance = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: allLabels,
+                    datasets: [
+                        {
+                            label: `Period 1 - ${label}`,
+                            data: values1,
+                            borderColor: color1,
+                            backgroundColor: color1.replace('0.8', '0.1'),
+                            borderWidth: 2,
+                            fill: false,
+                            tension: 0.4,
+                            pointRadius: 5,
+                            pointBackgroundColor: color1,
+                            pointBorderColor: '#fff',
+                            pointBorderWidth: 2,
+                            pointHoverRadius: 7
+                        },
+                        {
+                            label: `Period 2 - ${label}`,
+                            data: values2,
+                            borderColor: color2,
+                            backgroundColor: color2.replace('0.8', '0.1'),
+                            borderWidth: 2,
+                            fill: false,
+                            tension: 0.4,
+                            pointRadius: 5,
+                            pointBackgroundColor: color2,
+                            pointBorderColor: '#fff',
+                            pointBorderWidth: 2,
+                            pointHoverRadius: 7
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: true,
+                            position: 'top',
+                            labels: {
+                                font: { size: 14, weight: 'bold' },
+                                color: '#333',
+                                padding: 15
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: false,
+                            grid: {
+                                color: 'rgba(0, 0, 0, 0.1)'
+                            },
+                            ticks: {
+                                font: { size: 12 },
+                                color: '#666'
+                            }
+                        },
+                        x: {
+                            grid: {
+                                display: false
+                            },
+                            ticks: {
+                                font: { size: 12 },
+                                color: '#666'
+                            }
+                        }
+                    }
+                }
+            });
+
+            // Calculate inference
+            generateInference(values1, values2, metric, label, dates1, dates2);
+
+            showComparisonChart();
+            showInference();
+        }
+
+        function generateInference(values1, values2, metric, label, dates1, dates2) {
+            const avg1 = (values1.reduce((a, b) => parseFloat(a) + parseFloat(b), 0) / values1.length).toFixed(1);
+            const avg2 = (values2.reduce((a, b) => parseFloat(a) + parseFloat(b), 0) / values2.length).toFixed(1);
+            const max1 = Math.max(...values1.map(v => parseFloat(v))).toFixed(1);
+            const max2 = Math.max(...values2.map(v => parseFloat(v))).toFixed(1);
+            const min1 = Math.min(...values1.map(v => parseFloat(v))).toFixed(1);
+            const min2 = Math.min(...values2.map(v => parseFloat(v))).toFixed(1);
+
+            const difference = (avg2 - avg1).toFixed(1);
+            const percentChange = ((difference / avg1) * 100).toFixed(1);
+            const trend = difference > 0 ? '📈 Increased' : difference < 0 ? '📉 Decreased' : '➡️ Stable';
+
+            let inferenceHTML = `
+                <div class="inference-stat">
+                    <span class="stat-label">Average (Period 1):</span>
+                    <span class="stat-value">${avg1}</span>
+                </div>
+                <div class="inference-stat">
+                    <span class="stat-label">Average (Period 2):</span>
+                    <span class="stat-value">${avg2}</span>
+                </div>
+                <div class="inference-stat">
+                    <span class="stat-label">Difference:</span>
+                    <span class="stat-value">${difference} (${percentChange}%)</span>
+                </div>
+                <div class="inference-stat">
+                    <span class="stat-label">Trend:</span>
+                    <span class="stat-value">${trend}</span>
+                </div>
+                <div class="inference-stat">
+                    <span class="stat-label">Max (Period 1 / Period 2):</span>
+                    <span class="stat-value">${max1} / ${max2}</span>
+                </div>
+                <div class="inference-stat">
+                    <span class="stat-label">Min (Period 1 / Period 2):</span>
+                    <span class="stat-value">${min1} / ${min2}</span>
+                </div>
+            `;
+
+            inferenceContent.innerHTML = inferenceHTML;
+        }
+
+        function showComparisonLoading() {
+            comparisonLoading.classList.add('active');
+        }
+
+        function hideComparisonLoading() {
+            comparisonLoading.classList.remove('active');
+        }
+
+        function showComparisonError(message) {
+            comparisonErrorMsg.textContent = message;
+            comparisonErrorMsg.classList.add('active');
+        }
+
+        function clearComparisonError() {
+            comparisonErrorMsg.textContent = '';
+            comparisonErrorMsg.classList.remove('active');
+        }
+
+        function showComparisonChart() {
+            comparisonChartContainer.classList.add('active');
+        }
+
+        function hideComparisonChart() {
+            comparisonChartContainer.classList.remove('active');
+        }
+
+        function showInference() {
+            comparisonInference.classList.add('active');
+        }
+
+        function hideInference() {
+            comparisonInference.classList.remove('active');
+        }
+    </script>
+</body>
+</html>
